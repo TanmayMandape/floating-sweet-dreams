@@ -1,146 +1,377 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import MenuCard from "./MenuCard";
+import { useState, useMemo } from "react";
+import MenuGroup from "./MenuGroup";
+import MenuItem from "./MenuItem";
+import SearchBar from "./SearchBar";
 
-import cupcakeHero from "@/assets/cupcake-hero.png";
-import cupcake2 from "@/assets/cupcake2.png";
-import cakeHero from "@/assets/cake-hero.png";
-import cake2 from "@/assets/cake2.png";
-import cake3 from "@/assets/cake3.png";
-import cheesecake1 from "@/assets/cheesecake1.png";
-import cheesecake2 from "@/assets/cheesecake2.png";
-import brownieHero from "@/assets/brownie-hero.png";
-import brownie2 from "@/assets/brownie2.png";
-
-const categories = ["All", "Cakes", "Cheesecake", "Brownie"] as const;
+/* ─── Category definitions ─── */
+const categories = [
+  "All",
+  "Cakes",
+  "Cheesecake",
+  "Brownie",
+  "Tea Time Cakes",
+  "Doughnuts & Bombolonae",
+] as const;
 type Category = (typeof categories)[number];
 
-interface MenuItem {
+/* ─── Grouped menu data ─── */
+interface ItemDef {
   name: string;
-  description: string;
-  price: string;
-  image: string;
-  category: Category;
+  tag?: string;
+  chefSpecial?: boolean;
 }
 
-const menuItems: MenuItem[] = [
+interface GroupDef {
+  title: string;
+  items: ItemDef[];
+}
+
+interface CategoryDef {
+  category: Exclude<Category, "All">;
+  groups: GroupDef[];
+}
+
+const menuData: CategoryDef[] = [
   {
-    name: "Chocolate Ganache Tower",
-    description: "Rich layers of Belgian chocolate with dark ganache and fresh berries",
-    price: "$14",
-    image: cakeHero,
     category: "Cakes",
+    groups: [
+      {
+        title: "Chocolate Based",
+        items: [
+          { name: "Chocolate Mousse" },
+          { name: "Belgium Chocolate", chefSpecial: true },
+          { name: "Chocolate Truffle", chefSpecial: true },
+          { name: "Gooey Chocolate" },
+          { name: "Choco Chips" },
+          { name: "Oreo" },
+          { name: "KitKat" },
+        ],
+      },
+      {
+        title: "Fruity Flavours",
+        items: [
+          { name: "Pineapple" },
+          { name: "Strawberry" },
+          { name: "Blueberry" },
+          { name: "Black Currant" },
+          { name: "Mix Fruit", chefSpecial: true },
+          { name: "Black Forest" },
+          { name: "White Forest" },
+        ],
+      },
+      {
+        title: "Nutty & Caramel",
+        items: [
+          { name: "Walnut Crunch" },
+          { name: "Roasted Almond" },
+          { name: "Hazelnut" },
+          { name: "Nutella", chefSpecial: true },
+          { name: "Ferrero Rocher" },
+          { name: "Butterscotch", chefSpecial: true },
+          { name: "Coffee Caramel" },
+          { name: "Salted Caramel" },
+          { name: "Biscoff" },
+        ],
+      },
+      {
+        title: "Premium & Indian",
+        items: [
+          { name: "Royal Rasmalai" },
+          { name: "Kesar Pista" },
+          { name: "Paan Masala" },
+          { name: "Gulkand" },
+          { name: "Honey Rose", chefSpecial: true },
+          { name: "Kulfi Falooda" },
+          { name: "Casata" },
+          { name: "Red Velvet", chefSpecial: true },
+          { name: "Tiramisu" },
+        ],
+      },
+    ],
   },
   {
-    name: "Strawberry Shortcake",
-    description: "Light vanilla sponge layered with cream and fresh strawberries",
-    price: "$12",
-    image: cake2,
-    category: "Cakes",
-  },
-  {
-    name: "Rose Buttercream Cake",
-    description: "Delicate vanilla bean cake with hand-piped pastel buttercream roses",
-    price: "$16",
-    image: cake3,
-    category: "Cakes",
-  },
-  {
-    name: "Pink Velvet Cupcake",
-    description: "Signature pink frosting with edible gold leaf and vanilla bean base",
-    price: "$6",
-    image: cupcakeHero,
-    category: "Cakes",
-  },
-  {
-    name: "Red Velvet Dream",
-    description: "Classic red velvet with cream cheese frosting and velvet crumbles",
-    price: "$6",
-    image: cupcake2,
-    category: "Cakes",
-  },
-  {
-    name: "Berry Bliss Cheesecake",
-    description: "New York style with mixed berry compote and graham cracker crust",
-    price: "$11",
-    image: cheesecake1,
     category: "Cheesecake",
+    groups: [
+      {
+        title: "Cheesecake Flavours",
+        items: [
+          { name: "Strawberry" },
+          { name: "Blueberry" },
+          { name: "Chocolate" },
+          { name: "Double Chocolate Brownie" },
+          { name: "Caramel" },
+          { name: "Nutella" },
+          { name: "Hazelnut" },
+          { name: "Biscoff" },
+        ],
+      },
+    ],
   },
   {
-    name: "Matcha Dream Cheesecake",
-    description: "Japanese matcha with white chocolate drizzle and biscuit base",
-    price: "$13",
-    image: cheesecake2,
-    category: "Cheesecake",
-  },
-  {
-    name: "Classic Fudge Brownie",
-    description: "Dense, fudgy chocolate brownie with a perfectly crackly top",
-    price: "$7",
-    image: brownieHero,
     category: "Brownie",
+    groups: [
+      {
+        title: "Brownie Flavours",
+        items: [
+          { name: "Chocolate Brownie" },
+          { name: "Double Chocolate Brownie" },
+          { name: "Nutella" },
+          { name: "Choco Walnut" },
+          { name: "Oreo" },
+          { name: "Biscoff" },
+          { name: "Cheesecake Brownie" },
+          { name: "Red Velvet Brownie" },
+        ],
+      },
+    ],
   },
   {
-    name: "Salted Caramel Brownie",
-    description: "Walnut brownie with sea salt flakes and buttery caramel drizzle",
-    price: "$8",
-    image: brownie2,
-    category: "Brownie",
+    category: "Tea Time Cakes",
+    groups: [
+      {
+        title: "Classic Bakes",
+        items: [
+          { name: "Vanilla with Nuts" },
+          { name: "Butter Cake" },
+          { name: "Mawa Cake" },
+          { name: "Tutti Fruity" },
+          { name: "Babka" },
+        ],
+      },
+      {
+        title: "Chocolate & Nutty",
+        items: [
+          { name: "Chocolate" },
+          { name: "Choco Chip" },
+          { name: "Chocolate Walnut" },
+          { name: "Banana Walnut" },
+          { name: "Chocolate Mousse" },
+        ],
+      },
+      {
+        title: "Healthy Options",
+        items: [
+          { name: "Dates & Walnut" },
+          { name: "Wheat Jaggery" },
+          { name: "Ragi Cake", tag: "Gluten Free" },
+        ],
+      },
+    ],
+  },
+  {
+    category: "Doughnuts & Bombolonae",
+    groups: [
+      {
+        title: "Doughnuts",
+        items: [
+          { name: "Chocolate" },
+          { name: "Milk Chocolate" },
+          { name: "White Chocolate" },
+          { name: "Sugar Cinnamon" },
+        ],
+      },
+      {
+        title: "Bombolonae",
+        items: [
+          { name: "Vanilla" },
+          { name: "Chocolate" },
+          { name: "Chocolate Mousse" },
+          { name: "Biscoff" },
+          { name: "Hazelnut" },
+          { name: "Nutella" },
+          { name: "Choco Chips" },
+          { name: "Strawberry" },
+          { name: "Blueberry" },
+        ],
+      },
+    ],
   },
 ];
 
+/* ─── Flat list for search ─── */
+interface FlatItem {
+  name: string;
+  category: Exclude<Category, "All">;
+  group: string;
+  tag?: string;
+  chefSpecial?: boolean;
+}
+
+const flatItems: FlatItem[] = menuData.flatMap((cat) =>
+  cat.groups.flatMap((grp) =>
+    grp.items.map((item) => ({
+      name: item.name,
+      category: cat.category,
+      group: grp.title,
+      tag: item.tag,
+      chefSpecial: item.chefSpecial,
+    }))
+  )
+);
+
+/* ─── Component ─── */
 const MenuSection = () => {
   const [active, setActive] = useState<Category>("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const filtered =
-    active === "All" ? menuItems : menuItems.filter((i) => i.category === active);
+  /* Search results */
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return null;
+    return flatItems.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        (item.tag && item.tag.toLowerCase().includes(q))
+    );
+  }, [searchQuery]);
+
+  /* Active category data */
+  const activeCategoryData = useMemo(() => {
+    if (active === "All") return menuData;
+    return menuData.filter((c) => c.category === active);
+  }, [active]);
+
+  const handleCategoryClick = (cat: Category) => {
+    setActive(cat);
+    if (searchQuery) setSearchQuery("");
+  };
+
+  /* Render grouped accordions (normal view) */
+  const renderCategory = (catDef: CategoryDef, showCategoryTitle: boolean) => {
+    const hasChefSpecials = catDef.groups.some((g) =>
+      g.items.some((i) => i.chefSpecial)
+    );
+
+    return (
+    <div key={catDef.category} className="mb-6 last:mb-0">
+      <div className="glass-panel rounded-3xl overflow-hidden">
+        {showCategoryTitle && (
+          <div className="px-5 sm:px-6 pt-5 pb-2">
+            <h3 className="font-display text-xl sm:text-2xl text-foreground tracking-tight">
+              {catDef.category}
+            </h3>
+          </div>
+        )}
+        {hasChefSpecials && (
+          <p className="px-5 sm:px-6 pb-2 pt-1 font-body text-[11px] sm:text-xs tracking-wide text-muted-foreground/55">
+            👨‍🍳 Chef's Special — Recommended favourites
+          </p>
+        )}
+        {catDef.groups.map((grp, gi) => (
+          <MenuGroup
+            key={grp.title}
+            title={grp.title}
+            items={grp.items}
+            defaultOpen={gi === 0}
+          />
+        ))}
+      </div>
+    </div>
+  );
+  };
+
+  /* Render flat search results grouped by category */
+  const renderSearchResults = (results: FlatItem[]) => {
+    const grouped: Record<string, FlatItem[]> = {};
+    for (const item of results) {
+      if (!grouped[item.category]) grouped[item.category] = [];
+      grouped[item.category].push(item);
+    }
+
+    return Object.entries(grouped).map(([category, items]) => (
+      <div key={category} className="mb-6 last:mb-0">
+        <div className="glass-panel rounded-3xl overflow-hidden">
+          <div className="px-5 sm:px-6 pt-5 pb-2">
+            <h3 className="font-display text-lg sm:text-xl text-foreground tracking-tight">
+              {category}
+            </h3>
+            <p className="font-body text-xs text-muted-foreground/50 mt-0.5">
+              {items.length} {items.length === 1 ? "match" : "matches"}
+            </p>
+          </div>
+          <div className="pb-2">
+            {items.map((item, i) => (
+              <MenuItem
+                key={`${item.category}-${item.name}-${i}`}
+                name={item.name}
+                index={i}
+                tag={item.tag}
+                chefSpecial={item.chefSpecial}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    ));
+  };
 
   return (
-    <section id="menu" className="relative py-24 md:py-32 px-6">
-      {/* Background accents */}
-      <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-sage/10 blob floating-slow pointer-events-none" />
-      <div className="absolute bottom-20 left-0 w-60 h-60 rounded-full bg-blush/10 blob floating-delay-1 pointer-events-none" />
+    <section id="menu" className="relative py-20 md:py-32 px-4 sm:px-6">
+      {/* Background blobs */}
+      <div className="absolute top-0 right-0 w-72 md:w-80 h-72 md:h-80 rounded-full bg-sage/10 blob floating-drift pointer-events-none" />
+      <div className="absolute bottom-20 left-0 w-52 md:w-60 h-52 md:h-60 rounded-full bg-blush/10 blob floating-drift-delay pointer-events-none" />
+      <div className="absolute top-1/2 left-1/3 w-40 h-40 rounded-full bg-blush/5 blob floating-slow pointer-events-none" />
 
-      <div className="relative z-10 max-w-6xl mx-auto">
+      <div className="relative z-10 max-w-2xl mx-auto">
         {/* Section header */}
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-10 md:mb-14"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <p className="font-body text-sm tracking-[0.3em] uppercase text-muted-foreground mb-3">
+          <p className="font-body text-xs sm:text-sm tracking-[0.3em] uppercase text-muted-foreground mb-3">
             Our Selection
           </p>
-          <h2 className="font-display text-4xl md:text-6xl text-foreground">The Menu</h2>
+          <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-foreground">
+            The Menu
+          </h2>
         </motion.div>
 
-        {/* Category filters */}
+        {/* Search bar — sticky on mobile */}
+        <div className="sticky top-2 z-30 mb-6 md:mb-8">
+          <SearchBar value={searchQuery} onChange={setSearchQuery} />
+        </div>
+
+        {/* Category filters — horizontally scrollable */}
         <motion.div
-          className="flex flex-wrap justify-center gap-3 mb-14 sticky top-4 z-20"
+          className="flex justify-start sm:justify-center mb-8 md:mb-10 sticky top-[72px] sm:top-[68px] z-20"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <div className="glass-panel rounded-full p-1.5 flex gap-1">
+          <div
+            className="glass-panel rounded-full p-1 sm:p-1.5 flex gap-0.5 sm:gap-1 overflow-x-auto category-scroll mx-auto max-w-full"
+            style={{ scrollSnapType: "x mandatory" }}
+          >
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setActive(cat)}
-                className="relative px-5 py-2 rounded-full text-sm font-body tracking-wide transition-colors duration-300"
+                onClick={() => handleCategoryClick(cat)}
+                className="relative px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-body tracking-wide transition-colors duration-300 shrink-0 min-h-[40px] sm:min-h-[44px] whitespace-nowrap"
+                style={{ scrollSnapAlign: "center" }}
               >
-                {active === cat && (
+                {active === cat && !searchQuery && (
                   <motion.div
                     layoutId="activePill"
-                    className="absolute inset-0 rounded-full bg-foreground"
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      background: "hsl(var(--foreground))",
+                      boxShadow: "0 4px 14px -2px rgba(80, 40, 30, 0.25)",
+                    }}
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
                 <span
                   className={`relative z-10 transition-colors duration-300 ${
-                    active === cat ? "text-primary-foreground" : "text-foreground"
+                    active === cat && !searchQuery
+                      ? "text-primary-foreground"
+                      : "text-foreground"
                   }`}
                 >
                   {cat}
@@ -150,27 +381,58 @@ const MenuSection = () => {
           </div>
         </motion.div>
 
-        {/* Menu grid */}
+        {/* Menu content */}
         <AnimatePresence mode="wait">
-          <motion.div
-            key={active}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            {filtered.map((item, i) => (
-              <MenuCard
-                key={item.name}
-                name={item.name}
-                description={item.description}
-                price={item.price}
-                image={item.image}
-                index={i}
-              />
-            ))}
-          </motion.div>
+          {searchResults !== null ? (
+            /* ── Search results view ── */
+            searchResults.length > 0 ? (
+              <motion.div
+                key={`search-${searchQuery}`}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25 }}
+              >
+                {renderSearchResults(searchResults)}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="no-results"
+                className="text-center py-20"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+              >
+                <motion.div
+                  className="w-20 h-20 mx-auto mb-6 rounded-full bg-blush/20 flex items-center justify-center"
+                  animate={{ scale: [1, 1.06, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <span className="text-3xl">🧁</span>
+                </motion.div>
+                <h3 className="font-display text-xl md:text-2xl text-foreground mb-2">
+                  No treats found
+                </h3>
+                <p className="font-body text-sm text-muted-foreground max-w-xs mx-auto">
+                  We couldn't find any desserts matching "{searchQuery}". Try a different search!
+                </p>
+              </motion.div>
+            )
+          ) : (
+            /* ── Normal accordion view ── */
+            <motion.div
+              key={`cat-${active}`}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25 }}
+            >
+              {activeCategoryData.map((catDef) =>
+                renderCategory(catDef, active === "All")
+              )}
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
     </section>
