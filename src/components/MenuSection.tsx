@@ -18,6 +18,7 @@ type Category = (typeof categories)[number];
 /* ─── Grouped menu data ─── */
 interface ItemDef {
   name: string;
+  price?: string;
   tag?: string;
   chefSpecial?: boolean;
 }
@@ -39,53 +40,53 @@ const menuData: CategoryDef[] = [
       {
         title: "Chocolate Based",
         items: [
-          { name: "Chocolate Mousse" },
-          { name: "Belgium Chocolate", chefSpecial: true },
-          { name: "Chocolate Truffle", chefSpecial: true },
-          { name: "Gooey Chocolate" },
-          { name: "Choco Chips" },
-          { name: "Oreo" },
-          { name: "KitKat" },
+          { name: "Chocolate Mousse", price: "200 / 360" },
+          { name: "Belgium Chocolate", price: "200 / 400", chefSpecial: true },
+          { name: "Chocolate Truffle", price: "250 / 500", chefSpecial: true },
+          { name: "Gooey Chocolate", price: "250 / 550" },
+          { name: "Choco Chips", price: "220 / 400" },
+          { name: "Oreo", price: "200 / 360" },
+          { name: "KitKat", price: "200 / 380" },
         ],
       },
       {
         title: "Fruity Flavours",
         items: [
-          { name: "Pineapple" },
-          { name: "Strawberry" },
-          { name: "Blueberry" },
-          { name: "Black Currant" },
-          { name: "Mix Fruit", chefSpecial: true },
-          { name: "Black Forest" },
-          { name: "White Forest" },
+          { name: "Pineapple", price: "180 / 330" },
+          { name: "Strawberry", price: "180 / 350" },
+          { name: "Blueberry", price: "200 / 400" },
+          { name: "Black Currant", price: "180 / 350" },
+          { name: "Mix Fruit", price: "230 / 450", chefSpecial: true },
+          { name: "Black Forest", price: "180 / 330" },
+          { name: "White Forest", price: "180 / 330" },
         ],
       },
       {
         title: "Nutty & Caramel",
         items: [
-          { name: "Walnut Crunch" },
-          { name: "Roasted Almond" },
-          { name: "Hazelnut" },
-          { name: "Nutella", chefSpecial: true },
-          { name: "Ferrero Rocher" },
-          { name: "Butterscotch", chefSpecial: true },
-          { name: "Coffee Caramel" },
-          { name: "Salted Caramel" },
-          { name: "Biscoff" },
+          { name: "Walnut Crunch", price: "250 / 550" },
+          { name: "Roasted Almond", price: "230 / 480" },
+          { name: "Hazelnut", price: "260 / 600" },
+          { name: "Nutella", price: "220 / 500", chefSpecial: true },
+          { name: "Ferrero Rocher", price: "260 / 550" },
+          { name: "Butterscotch", price: "200 / 380", chefSpecial: true },
+          { name: "Coffee Caramel", price: "200 / 400" },
+          { name: "Salted Caramel", price: "240 / 400" },
+          { name: "Biscoff", price: "200 / 550" },
         ],
       },
       {
         title: "Premium & Indian",
         items: [
-          { name: "Royal Rasmalai" },
-          { name: "Kesar Pista" },
-          { name: "Paan Masala" },
-          { name: "Gulkand" },
-          { name: "Honey Rose", chefSpecial: true },
-          { name: "Kulfi Falooda" },
-          { name: "Casata" },
-          { name: "Red Velvet", chefSpecial: true },
-          { name: "Tiramisu" },
+          { name: "Royal Rasmalai", price: "220 / 420" },
+          { name: "Kesar Pista", price: "220 / 450" },
+          { name: "Paan Masala", price: "220 / 380" },
+          { name: "Gulkand", price: "200 / 350" },
+          { name: "Honey Rose", price: "170 / 330", chefSpecial: true },
+          { name: "Kulfi Falooda", price: "200 / 350" },
+          { name: "Casata", price: "200 / 400" },
+          { name: "Red Velvet", price: "260 / 550", chefSpecial: true },
+          { name: "Tiramisu", price: "280 / 600" },
         ],
       },
     ],
@@ -194,6 +195,7 @@ interface FlatItem {
   name: string;
   category: Exclude<Category, "All">;
   group: string;
+  price?: string;
   tag?: string;
   chefSpecial?: boolean;
 }
@@ -204,6 +206,7 @@ const flatItems: FlatItem[] = menuData.flatMap((cat) =>
       name: item.name,
       category: cat.category,
       group: grp.title,
+      price: item.price,
       tag: item.tag,
       chefSpecial: item.chefSpecial,
     }))
@@ -260,6 +263,13 @@ const MenuSection = () => {
             👨‍🍳 Chef's Special — Recommended favourites
           </p>
         )}
+        {catDef.category === "Cakes" && (
+          <div className="w-full flex justify-end pr-4 sm:pr-5 mt-2 mb-1">
+            <span className="font-body text-[12px] sm:text-[13px] font-semibold tracking-wide text-muted-foreground/70 mr-1 sm:mr-1">
+              Bento / Half KG
+            </span>
+          </div>
+        )}
         {catDef.groups.map((grp, gi) => (
           <MenuGroup
             key={grp.title}
@@ -298,6 +308,7 @@ const MenuSection = () => {
                 key={`${item.category}-${item.name}-${i}`}
                 name={item.name}
                 index={i}
+                price={item.price}
                 tag={item.tag}
                 chefSpecial={item.chefSpecial}
               />

@@ -5,7 +5,7 @@ import MenuItem from "./MenuItem";
 
 interface MenuGroupProps {
   title: string;
-  items: { name: string; tag?: string; chefSpecial?: boolean }[];
+  items: { name: string; tag?: string; chefSpecial?: boolean; price?: string }[];
   defaultOpen?: boolean;
   startIndex?: number;
 }
@@ -56,6 +56,7 @@ const MenuGroup = ({ title, items, defaultOpen = false, startIndex = 0 }: MenuGr
                   index={startIndex + i}
                   tag={item.tag}
                   chefSpecial={item.chefSpecial}
+                  price={item.price}
                 />
               ))}
             </div>

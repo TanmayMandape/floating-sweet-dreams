@@ -5,9 +5,10 @@ interface MenuItemProps {
   index: number;
   tag?: string;
   chefSpecial?: boolean;
+  price?: string;
 }
 
-const MenuItem = ({ name, index, tag, chefSpecial }: MenuItemProps) => {
+const MenuItem = ({ name, index, tag, chefSpecial, price }: MenuItemProps) => {
   return (
     <motion.div
       className="group"
@@ -47,11 +48,16 @@ const MenuItem = ({ name, index, tag, chefSpecial }: MenuItemProps) => {
           </span>
         </div>
 
-        {/* Tags */}
-        <div className="flex items-center gap-2 shrink-0 ml-3">
+        {/* Tags and Price */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0 ml-3">
           {tag && (
             <span className="text-[10px] sm:text-[11px] font-body tracking-[0.15em] uppercase text-muted-foreground/60 bg-blush/10 px-2.5 py-1 rounded-full">
               {tag}
+            </span>
+          )}
+          {price && (
+            <span className="font-body text-[13px] sm:text-sm tracking-wide text-muted-foreground whitespace-nowrap">
+              {price}
             </span>
           )}
         </div>
