@@ -249,23 +249,23 @@ const MenuSection = () => {
     );
 
     return (
-    <div key={catDef.category} className="mb-6 last:mb-0">
+    <div key={catDef.category} className="mb-7 last:mb-0">
       <div className="glass-panel rounded-3xl overflow-hidden">
         {showCategoryTitle && (
           <div className="px-5 sm:px-6 pt-5 pb-2">
-            <h3 className="font-display text-xl sm:text-2xl text-foreground tracking-tight">
+            <h3 className="font-display text-xl sm:text-2xl text-foreground" style={{ letterSpacing: "0.02em" }}>
               {catDef.category}
             </h3>
           </div>
         )}
         {hasChefSpecials && (
-          <p className="px-5 sm:px-6 pb-2 pt-1 font-body text-[11px] sm:text-xs tracking-wide text-muted-foreground/55">
+          <p className="px-5 sm:px-6 pb-2 pt-1 font-body text-[11px] sm:text-xs tracking-wide text-muted-foreground/50">
             👨‍🍳 Chef's Special — Recommended favourites
           </p>
         )}
         {catDef.category === "Cakes" && (
           <div className="w-full flex justify-end pr-4 sm:pr-5 mt-2 mb-1">
-            <span className="font-body text-[12px] sm:text-[13px] font-semibold tracking-wide text-muted-foreground/70 mr-1 sm:mr-1">
+            <span className="font-body text-[12px] sm:text-[13px] font-semibold tracking-wide text-muted-foreground/65 mr-1 sm:mr-1">
               Bento / Half KG
             </span>
           </div>
@@ -364,8 +364,8 @@ const MenuSection = () => {
               <button
                 key={cat}
                 onClick={() => handleCategoryClick(cat)}
-                className="relative px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-body tracking-wide transition-colors duration-300 shrink-0 min-h-[40px] sm:min-h-[44px] whitespace-nowrap"
-                style={{ scrollSnapAlign: "center" }}
+                className="relative px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-body tracking-wide shrink-0 min-h-[40px] sm:min-h-[44px] whitespace-nowrap"
+                style={{ scrollSnapAlign: "center", transition: "all 0.3s ease-in-out" }}
               >
                 {active === cat && !searchQuery && (
                   <motion.div
@@ -375,15 +375,16 @@ const MenuSection = () => {
                       background: "hsl(var(--foreground))",
                       boxShadow: "0 4px 14px -2px rgba(80, 40, 30, 0.25)",
                     }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
                 <span
-                  className={`relative z-10 transition-colors duration-300 ${
+                  className={`relative z-10 ${
                     active === cat && !searchQuery
                       ? "text-primary-foreground"
                       : "text-foreground"
                   }`}
+                  style={{ transition: "color 0.3s ease-in-out" }}
                 >
                   {cat}
                 </span>
@@ -399,10 +400,10 @@ const MenuSection = () => {
             searchResults.length > 0 ? (
               <motion.div
                 key={`search-${searchQuery}`}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
                 {renderSearchResults(searchResults)}
               </motion.div>
@@ -410,10 +411,10 @@ const MenuSection = () => {
               <motion.div
                 key="no-results"
                 className="text-center py-20"
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
               >
                 <motion.div
                   className="w-20 h-20 mx-auto mb-6 rounded-full bg-blush/20 flex items-center justify-center"
@@ -425,7 +426,7 @@ const MenuSection = () => {
                 <h3 className="font-display text-xl md:text-2xl text-foreground mb-2">
                   No treats found
                 </h3>
-                <p className="font-body text-sm text-muted-foreground max-w-xs mx-auto">
+                <p className="font-body text-sm text-muted-foreground max-w-xs mx-auto leading-relaxed">
                   We couldn't find any desserts matching "{searchQuery}". Try a different search!
                 </p>
               </motion.div>
@@ -434,10 +435,10 @@ const MenuSection = () => {
             /* ── Normal accordion view ── */
             <motion.div
               key={`cat-${active}`}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
               {activeCategoryData.map((catDef) =>
                 renderCategory(catDef, active === "All")
